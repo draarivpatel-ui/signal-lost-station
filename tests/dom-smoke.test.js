@@ -87,3 +87,20 @@ test('bathysphere acoustic simulation includes local font assets and procedural 
   assert.ok(fs.existsSync(path.join(root, 'fonts/ShareTechMono-Regular.woff2')));
   assert.match(html, /requestAnimationFrame/);
 });
+
+test('single-key shortcuts have an off switch and canvas honors reduced motion', () => {
+  // WCAG 2.1.4: every shortcut here is a single character key, so a keys
+  // button must exist and persist its state.
+  assert.match(html, /id="keysBtn"[^>]+aria-pressed/);
+  assert.match(html, /if \(!keysOn\) return/);
+  assert.match(html, /localStorage\.setItem\("slr09-keys"/);
+  // Canvas animation must check the reduced-motion flag, not only CSS.
+  assert.match(html, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
+});
+
+test('dpad group is named through a role and touch-only buttons skip tab order', () => {
+  assert.match(html, /class="dpad" role="group" aria-label="Steering pad"/);
+  const dpad = html.match(/<div class="dpad"[\s\S]*?<\/div>/)[0];
+  const tabs = dpad.match(/tabindex="-1"/g) || [];
+  assert.strictEqual(tabs.length, 4, 'all four dpad buttons need tabindex=-1');
+});
