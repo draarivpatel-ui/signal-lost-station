@@ -11,6 +11,21 @@ A deep-ocean acoustic sonar survival horror game built with HTML5 Canvas. Pilot 
 - **Silent Running (`F`)** Cut main thrusters and suppress acoustic emissions to let the predator pass in the dark while regenerating battery reserves.
 - **Transponder Calibration** Hold position within 45 meters of all 4 abyssal relay beacons to restore surface telemetry and escape the trench.
 
+## Acoustic Sonar & Stealth Lab
+
+Below the game canvas lives a deterministic workbench (`sonar-lab.js`, a dependency-free UMD module) that exposes the same acoustic model the game runs on:
+
+- **Sonar-equation engine** Mackenzie sound speed at 3,840 m, 2 C and 34.7 PSU; spherical spreading plus Thorp absorption; passive predator detection radii for silent running, full thrusters and active pings.
+- **5-doctrine seeded mission comparator** aggressive-ping, periodic-scout, silent-creeper, beacon-hopper and adaptive-stealth run identical seeded 4-beacon missions and report beacons calibrated, verdict, pings, peak signature, closest predator approach and battery floor.
+- **SHA-256 audited telemetry exports** JSON, formula-injection-safe CSV and Markdown briefs all carry one canonical digest, shared verbatim with the on-page fingerprint, plus verify and tamper-demo controls.
+- **`#sl=` share links** seed, doctrine, sonar frequency and predator sensitivity encode into a fail-closed base64url bookmark that restores the whole bench on reload.
+- **In-page self-tests** 21 deterministic checks run live in the browser (SHA-256 known-answer vectors, acoustic monotonicity, seeded determinism, codec round-trips, tamper detection).
+
+## Verification
+
+- `npm test` runs 517 Node tests (0 dependencies, `node --test`): acoustic equations, mission determinism, SHA-256 vectors, exporters, the `#sl=` codec, hostile-input handling, DOM smoke tests and game behavior.
+- `node tools/browser-audit.js` runs a zero-dependency headless-Chromium audit (44 checks) over CDP at 1440x900 and 390x844: real pointer clicks, hash reload restoration, console/network/overflow checks and the graceful lab fallback.
+
 ## Play Online
 
 Live playable build: `https://aariv.me/signal-lost-station/`
