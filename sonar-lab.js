@@ -647,10 +647,16 @@
   function payloadFor(input, results) {
     const st = normalizeState(input);
     const key = canonicalize(st);
-    if (PAYLOAD_CACHE.has(key)) return PAYLOAD_CACHE.get(key);
+    // The cache key covers the state only, so it is valid exclusively for
+    // rows the lab itself computed. Caller-supplied rows bypass the cache
+    // entirely: caching them would serve those rows back to later honest
+    // lookups of the same state, silently overriding the real doctrine
+    // outcomes in every export and fingerprint.
+    const cacheable = results === undefined || results === null;
+    if (cacheable && PAYLOAD_CACHE.has(key)) return PAYLOAD_CACHE.get(key);
     let rows;
     try {
-      rows = results || runAllDoctrines(st);
+      rows = cacheable ? runAllDoctrines(st) : results;
       canonicalize(rows);
     } catch (e) {
       rows = [];
@@ -662,10 +668,12 @@
       results: rows
     };
     const payload = Object.assign({}, body, { sha256: sha256Hex(canonicalize(body)) });
-    PAYLOAD_CACHE.set(key, payload);
-    if (PAYLOAD_CACHE.size > 32) {
-      const first = PAYLOAD_CACHE.keys().next().value;
-      PAYLOAD_CACHE.delete(first);
+    if (cacheable) {
+      PAYLOAD_CACHE.set(key, payload);
+      if (PAYLOAD_CACHE.size > 32) {
+        const first = PAYLOAD_CACHE.keys().next().value;
+        PAYLOAD_CACHE.delete(first);
+      }
     }
     return payload;
   }
