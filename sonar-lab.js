@@ -702,8 +702,12 @@
   // Formula-safe CSV cell: strings that could be interpreted as a
   // spreadsheet formula are single-quote prefixed before quoting.
   function csvCell(v) {
-    let s = v === null || v === undefined ? "" : String(v);
-    if (/^[\s=+\-@]/.test(s)) s = "'" + s;
+    if (v === null || v === undefined) return "";
+    if (typeof v === "number") return Number.isFinite(v) ? String(v) : "";
+    let s = String(v);
+    const lead = (s.match(/^[\s\p{Cc}\p{Cf}\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufe00-\ufe0f\ufeff]*/u) || [""])[0];
+    const rest = s.slice(lead.length);
+    if (lead.length > 0 || /^[=+\-@]/.test(rest)) s = "'" + s;
     if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
