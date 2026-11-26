@@ -420,6 +420,21 @@ test('payload carries schema, state and five results', () => {
   assert.equal(p.results.length, 5);
 });
 
+test('the selected doctrine is part of the payload digest', () => {
+  /* The bench restores the selected doctrine from #sl= and exports carry
+     it in payload.state, so two selections must not share one digest.
+     The page therefore has to rebuild the payload when a doctrine is
+     chosen; a stale fingerprint would not describe the copied link. */
+  const stealth = L.payloadFor({ seed: 42, doctrine: 'adaptive-stealth' });
+  const creeper = L.payloadFor({ seed: 42, doctrine: 'silent-creeper' });
+  assert.equal(stealth.state.doctrine, 'adaptive-stealth');
+  assert.equal(creeper.state.doctrine, 'silent-creeper');
+  assert.notEqual(stealth.sha256, creeper.sha256);
+  assert.equal(L.canonicalize(stealth.results), L.canonicalize(creeper.results),
+    'doctrine selection must not change the mission results');
+  assert.ok(L.verifyPayload(creeper).ok);
+});
+
 for (const seed of [9, 42]) {
   test(`digest parity across JSON, CSV header and Markdown footer (seed ${seed})`, () => {
     const p = L.payloadFor({ seed });

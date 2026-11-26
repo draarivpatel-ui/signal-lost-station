@@ -9,7 +9,7 @@ A deep-ocean acoustic sonar survival horror game built with HTML5 Canvas. Pilot 
 - **Blind Echo-Location Navigation** Cavern walls and deep-trench transponders remain pitch-black until struck by an expanding sonar wave (`SPACE` or Left Click), leaving phosphor point-cloud echoes that slowly fade.
 - **Acoustic Threat AI** Emitting active sonar or running thrusters at full power raises your acoustic signature, drawing an unseen trench contact toward the origin of your last ping.
 - **Silent Running (`F`)** Cut main thrusters and suppress acoustic emissions to let the predator pass in the dark while regenerating battery reserves.
-- **Transponder Calibration** Hold position within 45 meters of all 4 abyssal relay beacons to restore surface telemetry and escape the trench.
+- **Transponder Calibration** Hold position within 46 meters of all four abyssal relay beacons, under 32 meters per second, to restore surface telemetry and escape the trench.
 
 ## Acoustic Sonar & Stealth Lab
 
@@ -23,7 +23,7 @@ Below the game canvas lives a deterministic workbench (`sonar-lab.js`, a depende
 
 ## Verification
 
-- `npm test` runs 520 Node tests (0 dependencies, `node --test`): acoustic equations, mission determinism, SHA-256 vectors, exporters, the `#sl=` codec, hostile-input handling, DOM smoke tests and game behavior.
+- `npm test` runs 522 Node tests (0 dependencies, `node --test`): acoustic equations, mission determinism, SHA-256 vectors, exporters, the `#sl=` codec, hostile-input handling, DOM smoke tests and game behavior.
 - `node tools/browser-audit.js` runs a zero-dependency headless-Chromium audit (44 checks) over CDP at 1440x900 and 390x844: real pointer clicks, hash reload restoration, console/network/overflow checks and the graceful lab fallback.
 
 ## Play Online

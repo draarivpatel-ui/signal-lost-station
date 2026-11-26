@@ -1537,6 +1537,19 @@
           r.minPredatorM + " m, battery floor " + r.minBatteryPct + "%.";
       },
 
+      selectDoctrine(doctrine) {
+        /* The selected doctrine is part of the normalized state, and the
+           payload digest covers that state. Refresh the payload with the
+           selection or the on-page fingerprint would describe a different
+           state than the copied #sl= link and the exported brief. */
+        this.sel = doctrine;
+        this.state.doctrine = doctrine;
+        this.payload = this.L.payloadFor(this.state);
+        $("labFp").textContent = this.payload.sha256;
+        this.renderTable();
+        this.renderProf();
+      },
+
       renderTable() {
         const tb = $("labTableBody");
         tb.textContent = "";
@@ -1553,10 +1566,7 @@
               if (i === 2) td.className = verdictCls;
               tr.appendChild(td);
             });
-          const pick = () => {
-            this.sel = r.doctrine; this.state.doctrine = r.doctrine;
-            this.renderTable(); this.renderProf(); this.updateDetail(r);
-          };
+          const pick = () => this.selectDoctrine(r.doctrine);
           tr.addEventListener("click", pick);
           tr.addEventListener("keydown", e => {
             if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); pick(); }
@@ -1643,7 +1653,7 @@
           const hb = clamp(r.minBatteryPct / 100, 0, 1) * PH;
           const rb = this.el("rect", { x: gx - bw - 2, y: TOP + PH - hs, width: bw, height: hs, fill: sel ? "#5cf2b0" : "#2fc58d", tabindex: 0, role: "button", "aria-label": r.label + " peak signature " + r.peakSignatureDb + " dB", "data-doctrine": r.doctrine }, svg);
           const rc = this.el("rect", { x: gx + 2, y: TOP + PH - hb, width: bw, height: hb, fill: "#7fdcff", opacity: sel ? 1 : 0.55, tabindex: 0, role: "button", "aria-label": r.label + " minimum battery " + r.minBatteryPct + " percent", "data-doctrine": r.doctrine }, svg);
-          const pick = () => { this.sel = r.doctrine; this.state.doctrine = r.doctrine; this.renderTable(); this.renderProf(); this.updateDetail(r); };
+          const pick = () => this.selectDoctrine(r.doctrine);
           [rb, rc].forEach(mk => {
             mk.addEventListener("click", pick);
             mk.addEventListener("keydown", e => { if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); pick(); } });

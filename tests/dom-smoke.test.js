@@ -104,3 +104,12 @@ test('dpad group is named through a role and touch-only buttons skip tab order',
   const tabs = dpad.match(/tabindex="-1"/g) || [];
   assert.strictEqual(tabs.length, 4, 'all four dpad buttons need tabindex=-1');
 });
+
+test('doctrine selection refreshes the payload fingerprint used by exports and the share link', () => {
+  // The digest covers the selected doctrine, so both pick handlers must
+  // route through the selector that rebuilds the payload and rewrites the
+  // on-page fingerprint.
+  const picks = html.match(/const pick = \(\) => this\.selectDoctrine\(r\.doctrine\);/g) || [];
+  assert.strictEqual(picks.length, 2, 'both table and profile selections must refresh the payload');
+  assert.match(html, /selectDoctrine\(doctrine\) \{[\s\S]{0,600}this\.payload = this\.L\.payloadFor\(this\.state\);[\s\S]{0,200}\$\("labFp"\)\.textContent = this\.payload\.sha256;/);
+});
