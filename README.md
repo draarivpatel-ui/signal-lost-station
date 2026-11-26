@@ -23,7 +23,7 @@ Below the game canvas lives a deterministic workbench (`sonar-lab.js`, a depende
 
 ## Verification
 
-- `npm test` runs 523 Node tests (0 dependencies, `node --test`): acoustic equations, mission determinism, SHA-256 vectors, exporters, the `#sl=` codec, hostile-input handling, DOM smoke tests and game behavior.
+- `npm test` runs 528 Node tests (0 dependencies, `node --test`): acoustic equations, mission determinism, SHA-256 vectors, exporters, the `#sl=` codec, hostile-input handling, DOM smoke tests and game behavior.
 - `node tools/browser-audit.js` runs a zero-dependency headless-Chromium audit (44 checks) over CDP at 1440x900 and 390x844: real pointer clicks, hash reload restoration, console/network/overflow checks and the graceful lab fallback.
 
 ## Play Online
