@@ -595,6 +595,7 @@
         cp = (cp << 6) | (bytes[i + j] & 0x3f);
       }
       if ((n === 2 && cp < 0x80) || (n === 3 && cp < 0x800) || (n === 4 && cp < 0x10000) || cp > 0x10ffff) return null;
+      if (cp >= 0xd800 && cp <= 0xdfff) return null;
       if (cp > 0xffff) {
         cp -= 0x10000;
         out.push(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
@@ -779,6 +780,9 @@
   function b64urlDecode(str) {
     const s = String(str);
     if (!/^[A-Za-z0-9_-]+$/.test(s) || s.length % 4 === 1) return null;
+    const remainder = s.length % 4;
+    const last = B64_LOOKUP[s.charCodeAt(s.length - 1)];
+    if ((remainder === 2 && (last & 0x0f) !== 0) || (remainder === 3 && (last & 0x03) !== 0)) return null;
     const bytes = [];
     let acc = 0, bits = 0;
     for (let i = 0; i < s.length; i++) {
