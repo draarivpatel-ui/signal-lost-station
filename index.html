@@ -1484,6 +1484,11 @@ body { padding: 0 !important; }
     }
     window.addEventListener("keydown", e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target;
+      const tag = target && typeof target.tagName === "string" ? target.tagName.toUpperCase() : "";
+      const editable = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || !!(target && target.isContentEditable);
+      const inLab = !!(target && typeof target.closest === "function" && target.closest("#labSection"));
+      if (editable || inLab) return;
       const onButton = e.target instanceof HTMLButtonElement;
       if ((e.code === "Space" || e.code === "Enter") && onButton) { Sound.unlock(); return; }
       if (!keysOn) return;

@@ -239,6 +239,17 @@ test('action buttons are disabled outside PLAYING', () => {
   assert.equal(doc.getElementById('decoyBtn').disabled, false);
 });
 
+test('global game keys do not fire from editable controls or the lab', () => {
+  const { doc, key } = boot();
+  const input = { tagName: 'INPUT' };
+  key('ArrowUp', { target: input });
+  assert.equal(doc.getElementById('overlay').hidden, false, 'ArrowUp inside an input started the dive');
+
+  const row = { tagName: 'TR', closest: (sel) => sel === '#labSection' ? row : null };
+  key('Enter', { target: row });
+  assert.equal(doc.getElementById('overlay').hidden, false, 'Enter on a lab row started the dive');
+});
+
 test('reduced-motion path runs without errors', () => {
   const { key, frames } = boot({ __rm: true });
   key('Space');
