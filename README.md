@@ -28,4 +28,4 @@ Below the game canvas lives a deterministic workbench (`sonar-lab.js`, a depende
 
 ## Play Online
 
-Live playable build: `https://aariv.me/signal-lost-station/`
+Live playable build: `https://aariv.xyz/signal-lost-station/`
