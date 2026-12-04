@@ -2,6 +2,9 @@
 
 A deep-ocean acoustic sonar survival horror game built with HTML5 Canvas. Pilot a blind bathysphere at 3,840 meters depth where nothing is visible until illuminated by active sonar pings, while every ping reveals your coordinates to an acoustic trench predator.
 
+- **Live demo:** [Play Signal Lost - Trench Relay 09](https://aariv.xyz/signal-lost-station/)
+- **Devpost brief:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
+
 ![Signal Lost Gameplay](signal_lost_sonar.png)
 
 ## Gameplay & Mechanics
@@ -20,6 +23,10 @@ Below the game canvas lives a deterministic workbench (`sonar-lab.js`, a depende
 - **SHA-256 audited telemetry exports** JSON, formula-injection-safe CSV and Markdown briefs all carry one canonical digest, shared verbatim with the on-page fingerprint, plus verify and tamper-demo controls.
 - **`#sl=` share links** seed, doctrine, sonar frequency and predator sensitivity encode into a fail-closed base64url bookmark that restores the whole bench on reload.
 - **In-page self-tests** 21 deterministic checks run live in the browser (SHA-256 known-answer vectors, acoustic monotonicity, seeded determinism, codec round-trips, tamper detection).
+
+## Quick Start
+
+Open `index.html` directly in a modern browser. No build step or dependency installation is required; the game, fonts and lab assets are local.
 
 ## Verification
 
