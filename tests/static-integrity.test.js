@@ -180,3 +180,58 @@ test('static integrity: print and keyboard focus stylesheets exist', () => {
   assert.match(css, /@media[^{}]*\bprint\b/i);
   assert.ok(css.includes(':focus-visible'), ':focus-visible rule missing');
 });
+
+function metaContent(key) {
+  const match = HTML.match(new RegExp('<meta\\s+(?:property|name)="' + key + '"[^>]+content="([^"]+)"', 'i'));
+  return match ? match[1] : null;
+}
+
+test('static integrity: social preview image is a committed 1200x630 PNG', () => {
+  const og = metaContent('og:image');
+  assert.ok(og, 'og:image is missing');
+  assert.equal(metaContent('twitter:image'), og, 'twitter:image must point at the same file as og:image');
+  const relative = new URL(og).pathname.replace(/^\/signal-lost-station\//, '');
+  assert.ok(!relative.startsWith('/'), 'og:image must resolve inside this repository: ' + og);
+  const file = path.join(ROOT, relative);
+  assert.ok(fs.existsSync(file), relative + ' does not exist in the repository');
+  const png = fs.readFileSync(file);
+  assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG', relative + ' is not a PNG');
+  assert.equal(png.readUInt32BE(16), 1200, relative + ' must be 1200 pixels wide');
+  assert.equal(png.readUInt32BE(20), 630, relative + ' must be 630 pixels tall');
+  assert.equal(metaContent('og:image:width'), '1200');
+  assert.equal(metaContent('og:image:height'), '630');
+});
+
+test('standby briefing, dive track and proof strip are wired to real ids', () => {
+  const ids = new Set(pageTags.map((tag) => tag.attrs.id).filter(Boolean));
+  for (const id of ['diveOrder', 'diveTrack', 'proofStrip', 'hProof', 'proofSpeed', 'proofFreq', 'proofLoss', 'proofPing', 'proofThrust', 'proofSilent']) {
+    assert.ok(ids.has(id), 'Missing DOM id ' + id);
+  }
+  const order = HTML.match(/<ol class="dive-order" id="diveOrder">([\s\S]*?)<\/ol>/);
+  assert.ok(order, 'dive order list is missing');
+  assert.equal((order[1].match(/<li>/g) || []).length, 3, 'the briefing must have three steps');
+  const track = HTML.match(/<ol class="dive-track" id="diveTrack"[^>]*>([\s\S]*?)<\/ol>/);
+  assert.ok(track, 'dive track is missing');
+  assert.deepEqual([...track[1].matchAll(/<li[^>]*>([^<]+)<\/li>/g)].map((m) => m[1]), ['Standby', 'Dive', 'Surface']);
+  assert.match(track[1], /<li aria-current="step">Standby<\/li>/, 'standby must be the current stop on first load');
+  assert.match(HTML, /<a href="#labSection">Open the lab<\/a>/);
+  assert.ok(ids.has('labSection'), 'the proof strip link must target the lab section');
+});
+
+test('proof strip figures equal what the acoustic model computes for the default dive', () => {
+  const L = require('../sonar-lab.js');
+  const text = (id) => {
+    const match = HTML.match(new RegExp('id="' + id + '">([^<]+)<'));
+    return match ? match[1] : null;
+  };
+  const group = (value, digits) => Number(value).toFixed(digits).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const state = L.DEFAULT_STATE;
+  const f = state.freqKhz;
+  const sens = state.predSens;
+  assert.equal(text('proofSpeed'), group(L.soundSpeed(L.TEMP_C, L.SALINITY_PSU, L.DEPTH_M), 1));
+  assert.equal(text('proofFreq'), String(f));
+  assert.equal(text('proofLoss'), group(L.transmissionLossDb(L.TUNE.pingRange, f), 1));
+  assert.equal(text('proofPing'), group(L.predatorDetectRangeM('ping', f, sens), 0));
+  assert.equal(text('proofThrust'), group(L.predatorDetectRangeM('thruster', f, sens), 0));
+  assert.equal(text('proofSilent'), group(L.predatorDetectRangeM('silent', f, sens), 0));
+});

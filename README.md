@@ -5,6 +5,16 @@ A deep-ocean acoustic sonar survival horror game built with HTML5 Canvas. Pilot 
 - **Live demo:** [Play Signal Lost - Trench Relay 09](https://aariv.xyz/signal-lost-station/)
 - **Devpost brief:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
 
+## First screen
+
+You are blind at 3,840 m. A ping lights the trench, and the same ping tells the contact where you are. The standby briefing gives the three moves in order, the Standby, Dive, Surface track shows where the run sits, and the strip above the scope quotes figures computed live by the acoustic model that drives the scope, the hydrophone compass and the lab.
+
+![Standby briefing on the sonar scope, with the three-step dive order, the Standby, Dive, Surface track, the hydrophone compass and live figures from the acoustic model](docs/standby-1440x900.png)
+
+![Mid-dive with a sonar ping ring, a deployed decoy, located stations and the hydrophone compass](docs/dive-1440x900.png)
+
+![The acoustic sonar and stealth lab with the five-doctrine mission comparator and its charts](docs/sonar-lab-1440x900.png)
+
 ![Signal Lost Gameplay](signal_lost_sonar.png)
 
 ## Gameplay & Mechanics
@@ -30,8 +40,9 @@ Open `index.html` directly in a modern browser. No build step or dependency inst
 
 ## Verification
 
-- `npm test` runs 530 Node tests (0 dependencies, `node --test`): acoustic equations, mission determinism, SHA-256 vectors, exporters, the `#sl=` codec, hostile-input handling, DOM smoke tests and game behavior.
-- `node tools/browser-audit.js` runs a zero-dependency headless-Chromium audit (44 checks) over CDP at 1440x900 and 390x844: real pointer clicks, hash reload restoration, console/network/overflow checks and the graceful lab fallback.
+- `npm test` runs 533 Node tests (0 dependencies, `node --test`): acoustic equations, mission determinism, SHA-256 vectors, exporters, the `#sl=` codec, hostile-input handling, DOM smoke tests, game behavior, the standby briefing and proof strip wiring, and the social preview image.
+- `node tools/browser-audit.js` runs a zero-dependency headless-Chromium audit (47 checks) over CDP at 1440x900 and 390x844: real pointer clicks, hash reload restoration, console/network/overflow checks, the live proof strip figures and the graceful lab fallback.
+- `node tools/capture-screenshots.js` regenerates the screenshots above from the running game and writes `docs/og-preview.png`, the 1200x630 image used by the `og:image` and `twitter:image` tags. It also reports horizontal overflow and briefing clipping on a 390 pixel phone.
 
 ## Play Online
 

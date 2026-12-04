@@ -302,6 +302,13 @@ async function pollEval(ws, expr, timeoutMs) {
       rec('[' + w + '] page fingerprint equals Node digest', checks.fp === pay.sha256, checks.fp && checks.fp.slice(0, 12));
 
       if (full) {
+        // first screen before any interaction: the proof strip must carry
+        // figures computed by sonar-lab.js, and standby must read as standby
+        const proof = await ws.eval("(function(){const t=function(id){return document.getElementById(id).textContent;};return {hidden:document.getElementById('proofStrip').hidden,ping:t('proofPing'),silent:t('proofSilent'),orderHidden:document.getElementById('diveOrder').hidden,stops:document.getElementById('diveTrack').children.length,mode:t('modeTxt')};})()");
+        const toMetres = (v) => Number(String(v).replace(/,/g, ''));
+        rec('[' + w + '] proof strip shows live model figures', proof.hidden === false && /^\d{1,3}(,\d{3})*$/.test(proof.ping) && /^\d{1,3}(,\d{3})*$/.test(proof.silent) && toMetres(proof.silent) < toMetres(proof.ping), 'ping=' + proof.ping + ' m silent=' + proof.silent + ' m');
+        rec('[' + w + '] standby briefing and dive track render', proof.orderHidden === false && proof.stops === 3 && proof.mode === 'Standby', 'steps=' + proof.stops + ' mode=' + proof.mode);
+
         // real click on a doctrine row (beacon-hopper = row 4)
         const okRow = await clickEl(ws, '#labTableBody tr:nth-child(4)');
         rec('[' + w + '] real click lands on doctrine row 4', !!(okRow && !okRow.blocked), okRow && okRow.blocked ? 'hit-test blocked at ' + okRow.x + ',' + okRow.y : '');
@@ -376,6 +383,8 @@ async function pollEval(ws, expr, timeoutMs) {
     rec('lab hides gracefully when sonar-lab.js is missing', hid === true);
     const overlayStill = await ws.eval("document.getElementById('overlay') && document.getElementById('overlay').hidden === false");
     rec('game still boots without sonar-lab.js', overlayStill === true);
+    const proofHidden = await ws.eval("document.getElementById('proofStrip') && document.getElementById('proofStrip').hidden === true");
+    rec('proof strip hides when sonar-lab.js is missing', proofHidden === true);
     await ws.send('Network.setBlockedURLs', { urls: [] });
 
     rec('zero console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
